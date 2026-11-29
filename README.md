@@ -4,6 +4,8 @@ A touch-first to-do app in a single HTML file. You type only the task title; dat
 
 **[Open the live app →](https://denizsev.github.io/toDoAppMastering/)** (interface in Turkish)
 
+![Tasks demo](docs/demo.gif)
+
 ## Why
 
 Most to-do apps either ask you to learn a syntax like `tomorrow 15:00 #school p1`, or carry desktop habits (shortcuts, sidebars, hover menus) over to the phone. This one is built for the thumb.
