@@ -2,7 +2,7 @@
 
 A touch-first to-do app in a single HTML file. You type only the task title; date, time, list and priority are chosen by tapping chips. No sign-up, no build step, no server.
 
-**[Open the live app →](https://denizsev.github.io/toDoAppMastering/)** (interface in Turkish)
+**[Open the live app →](https://denizsev.github.io/toDoAppMastering/)** (English and Turkish; it follows your browser language, and you can switch under the Lists tab)
 
 ![Tasks demo](docs/demo.gif)
 
@@ -17,6 +17,7 @@ Most to-do apps either ask you to learn a syntax like `tomorrow 15:00 #school p1
 - **Plan my day**: go through overdue tasks one by one with large buttons.
 - **Lists**: an inbox plus your own lists.
 - **Repeating tasks**: daily, weekdays, weekly, monthly.
+- **English and Turkish** interface, chosen from your browser language and switchable in the app. The choice is remembered.
 - **Dark mode**, a progress ring and undo for deletes (5 seconds).
 - **Your data stays local**: tasks are saved in the browser's `localStorage` and never sent anywhere.
 - **Add to home screen**: opens full screen like an app on iOS.

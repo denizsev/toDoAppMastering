@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Görevler" />
+<meta name="apple-mobile-web-app-title" content="Tasks" />
 <meta name="theme-color" content="#2E5E4E" />
-<meta name="description" content="Görevler — sözdizimsiz, tamamen dokunmatik, tek dosyalık günlük yapılacaklar uygulaması. Kurulum yok, sunucu yok, verin tarayıcında kalır." />
-<meta property="og:title" content="Görevler — tek dosyalık, dokunmatik to-do uygulaması" />
-<meta property="og:description" content="Sözdizimi yok, yazı yazmadan çipler ile tarih/liste/öncelik seçimi. Sağa kaydır tamamla, sola kaydır ertele/sil. Ana ekrana eklenebilir." />
+<meta name="description" content="Tasks — a syntax-free, touch-first, single-file to-do app. No install, no server, your data stays in your browser. Available in English and Turkish." />
+<meta property="og:title" content="Tasks — a single-file, touch-first to-do app" />
+<meta property="og:description" content="No syntax: pick date, list and priority with chips. Swipe right to complete, swipe left to postpone or delete. Can be added to the home screen." />
 <meta property="og:type" content="website" />
     <meta property="og:image" content="https://denizsev.github.io/toDoAppMastering/docs/og.png">
     <meta name="twitter:card" content="summary_large_image">
-<title>Görevler</title>
+<title>Tasks</title>
 <meta property="og:url" content="https://denizsev.github.io/toDoAppMastering/" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2310b981'/%3E%3Crect x='4' y='4' width='8' height='8' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
@@ -80,7 +80,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);
 
 /* günü planla banner */
 .planbtn{
-  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  display:flex; align-items:center; gap:10px; width:calc(100% - 16px); text-align:left;
   background:var(--red-soft); border:1px solid var(--red); border-radius:var(--radius-sm);
   padding:12px 14px; margin:4px 8px 14px; color:var(--red); font-weight:700; font-size:13.5px;
 }
@@ -270,20 +270,96 @@ const addMonths = (k,n) => {
 };
 const diffDays = (a,b) => Math.round((fromKey(a)-fromKey(b))/86400000);
 
-const TR_DAY = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-const TR_DAY_SHORT = ["Pz","Pt","Sa","Ça","Pe","Cu","Ct"];
-const TR_MON = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+/* ============================================================ diller (i18n)
+   Arayüz metinleri burada. "Gelen Kutusu" bir VERİ anahtarıdır (kayıtlı listelerde bu
+   adla durur); sadece ekranda çevrilir, böylece eski veriler bozulmaz. */
+const INBOX = "Gelen Kutusu";
+const LANGS = {
+  tr: {
+    locale:"tr-TR", htmlTitle:"Görevler",
+    day:["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],
+    dayShort:["Pz","Pt","Sa","Ça","Pe","Cu","Ct"],
+    mon:["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],
+    today:"Bugün", tomorrow:"Yarın", yesterday:"Dün",
+    daysLate:n=>`${n} gün gecikti`,
+    inbox:"Gelen Kutusu",
+    repDaily:"Her gün", repWeekdays:"Hafta içi", repWeekly:"Her hafta", repMonthly:"Her ay", repNone:"Yok",
+    seed1:"Bu görevi sağa kaydırarak tamamla", seed2:"Sola kaydırarak ertele ya da sil", seed3:"Yaklaşan görevler burada, tarihine göre gruplu",
+    deleted:"Görev silindi",
+    listDeleted:n=>`"${n}" silindi, görevleri Gelen Kutusu'na taşındı`,
+    postpone:"Yarına ertele", del:"Sil", complete:"Tamamla",
+    overdue:n=>`${n} görev gecikti`, planHint:"Günü Planla'yı aç, tek tek karar ver",
+    emptyTodayT:"Bugün için iş yok", emptyTodayS:"Aşağıdaki + ile yeni bir görev ekle, ya da Yaklaşan'dan bir şey buraya çek.",
+    upcoming:"Yaklaşan", upcomingSub:"Tarihi gelmemiş işler",
+    emptySoonT:"İleri tarihli iş yok", emptySoonS:"Bir göreve tarih verirsen, tarihi gelene kadar burada sessizce bekler.",
+    emptyListT:"Liste boş", emptyListS:n=>`"${n}" içine FAB ile görev ekleyebilirsin.`,
+    lists:"Listeler", listsSub:"Görevlerini grupla",
+    rename:"Adını değiştir", renameAria:"Listeyi yeniden adlandır", deleteList:"Sil", deleteListAria:"Listeyi sil",
+    newListPh:"Yeni liste adı", add:"Ekle", dark:"Koyu görünüm", language:"Dil",
+    when:"Ne zaman", weekend:"Hafta sonu", nextWeek:"Gelecek hafta", pickDate:"Tarih seç", clearDate:"Tarihi kaldır",
+    prevMonth:"Önceki ay", nextMonth:"Sonraki ay",
+    repeat:"Tekrar", list:"Liste", timePrio:"Saat &amp; öncelik", priority:"Öncelikli",
+    newTask:"Yeni görev", close:"Kapat", titlePh:"Ne yapman gerekiyor?", save:"Kaydet",
+    task:"Görev", note:"Not", notePh:"Bağlam, bağlantı, hatırlatma…",
+    subtasks:"Alt görevler", delSub:"Alt görevi sil", subPh:"Alt görev ekle, Enter'a bas", deleteTask:"Görevi sil",
+    planReady:"Günün hazır", planReviewed:n=>`${n} görevi gözden geçirdin. Bugün ekranı artık güncel.`, planBack:"Bugüne dön",
+    undo:"Geri al", newName:"Yeni ad:", saveFailed:"Kayıt başarısız:",
+    metaDesc:"Görevler — sözdizimsiz, tamamen dokunmatik, tek dosyalık günlük yapılacaklar uygulaması. Kurulum yok, sunucu yok, verin tarayıcında kalır.",
+  },
+  en: {
+    locale:"en-US", htmlTitle:"Tasks",
+    day:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    dayShort:["Su","Mo","Tu","We","Th","Fr","Sa"],
+    mon:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    today:"Today", tomorrow:"Tomorrow", yesterday:"Yesterday",
+    daysLate:n=>`${n} ${n===1?"day":"days"} late`,
+    inbox:"Inbox",
+    repDaily:"Every day", repWeekdays:"Weekdays", repWeekly:"Every week", repMonthly:"Every month", repNone:"None",
+    seed1:"Swipe this task right to complete it", seed2:"Swipe left to postpone or delete", seed3:"Upcoming tasks are grouped by date here",
+    deleted:"Task deleted",
+    listDeleted:n=>`"${n}" deleted, its tasks were moved to Inbox`,
+    postpone:"Do tomorrow", del:"Delete", complete:"Complete",
+    overdue:n=>`${n} ${n===1?"task":"tasks"} overdue`, planHint:"Open Plan Day and decide one by one",
+    emptyTodayT:"Nothing for today", emptyTodayS:"Add a task with the + below, or pull something in from Upcoming.",
+    upcoming:"Upcoming", upcomingSub:"Tasks that are not due yet",
+    emptySoonT:"Nothing scheduled ahead", emptySoonS:"Give a task a date and it waits here quietly until it is due.",
+    emptyListT:"This list is empty", emptyListS:n=>`Add a task to "${n}" with the + button.`,
+    lists:"Lists", listsSub:"Group your tasks",
+    rename:"Rename", renameAria:"Rename list", deleteList:"Delete", deleteListAria:"Delete list",
+    newListPh:"New list name", add:"Add", dark:"Dark mode", language:"Language",
+    when:"When", weekend:"Weekend", nextWeek:"Next week", pickDate:"Pick a date", clearDate:"Clear date",
+    prevMonth:"Previous month", nextMonth:"Next month",
+    repeat:"Repeat", list:"List", timePrio:"Time &amp; priority", priority:"Priority",
+    newTask:"New task", close:"Close", titlePh:"What do you need to do?", save:"Save",
+    task:"Task", note:"Note", notePh:"Context, link, reminder…",
+    subtasks:"Subtasks", delSub:"Delete subtask", subPh:"Add a subtask, press Enter", deleteTask:"Delete task",
+    planReady:"Your day is ready", planReviewed:n=>`You reviewed ${n} ${n===1?"task":"tasks"}. Today is up to date.`, planBack:"Back to Today",
+    undo:"Undo", newName:"New name:", saveFailed:"Save failed:",
+    metaDesc:"Tasks — a syntax-free, touch-first, single-file to-do app. No install, no server, your data stays in your browser.",
+  },
+};
+// ilk açılış: kayıtlı seçim yoksa tarayıcı dili (tr* → Türkçe, aksi hâlde İngilizce)
+function detectLang(){
+  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+  return String(nav).toLowerCase().startsWith("tr") ? "tr" : "en";
+}
+let LANG = detectLang();
+const L = () => LANGS[LANG];
+const listLabel = name => name===INBOX ? L().inbox : name;
+const REPEAT_KEYS = { daily:"repDaily", weekdays:"repWeekdays", weekly:"repWeekly", monthly:"repMonthly" };
 
 function humanDate(key){
   if(!key) return "";
   const d = diffDays(key, todayKey());
-  if(d===0) return "Bugün";
-  if(d===1) return "Yarın";
-  if(d===-1) return "Dün";
-  if(d>1 && d<7) return TR_DAY[fromKey(key).getDay()];
-  if(d<0) return `${Math.abs(d)} gün gecikti`;
+  if(d===0) return L().today;
+  if(d===1) return L().tomorrow;
+  if(d===-1) return L().yesterday;
+  if(d>1 && d<7) return L().day[fromKey(key).getDay()];
+  if(d<0) return L().daysLate(Math.abs(d));
   const dt=fromKey(key); const sameYear = dt.getFullYear()===new Date().getFullYear();
-  return `${dt.getDate()} ${TR_MON[dt.getMonth()]}${sameYear?"":" "+dt.getFullYear()}`;
+  return LANG==="en"
+    ? `${L().mon[dt.getMonth()]} ${dt.getDate()}${sameYear?"":", "+dt.getFullYear()}`
+    : `${dt.getDate()} ${L().mon[dt.getMonth()]}${sameYear?"":" "+dt.getFullYear()}`;
 }
 function weekendKey(){
   const dow = fromKey(todayKey()).getDay(); // 0 Paz .. 6 Cmt
@@ -313,7 +389,6 @@ function nextOccurrence(task){
   if(r==="monthly") return addMonths(base,1);
   return addDays(base,1);
 }
-const REPEAT_LABEL = { daily:"Her gün", weekdays:"Hafta içi", weekly:"Her hafta", monthly:"Her ay" };
 
 /* ============================================================ ikonlar */
 const I = {
@@ -349,8 +424,8 @@ function loadState(){
 }
 let saveTimer=null;
 function writeNow(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify({tasks:S.tasks, lists:S.lists, theme:S.theme})); }
-  catch(e){ console.warn("Kayıt başarısız:", e); }
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({tasks:S.tasks, lists:S.lists, theme:S.theme, lang:LANG})); }
+  catch(e){ console.warn(L().saveFailed, e); }
 }
 function persist(){
   clearTimeout(saveTimer);
@@ -363,17 +438,17 @@ window.addEventListener("pagehide", ()=>{ clearTimeout(saveTimer); writeNow(); }
 
 /* ============================================================ örnek veri (ilk açılış) */
 function seedTasks(){
-  let k="a"; const mk=(t)=>{k=midString(k,""); return {id:uid(), order:k, createdAt:new Date().toISOString(), doneAt:null, subtasks:[], note:"", repeat:null, time:null, flag:false, list:"Gelen Kutusu", done:false, ...t};};
+  let k="a"; const mk=(t)=>{k=midString(k,""); return {id:uid(), order:k, createdAt:new Date().toISOString(), doneAt:null, subtasks:[], note:"", repeat:null, time:null, flag:false, list:INBOX, done:false, ...t};};
   return [
-    mk({title:"Bu görevi sağa kaydırarak tamamla", due:todayKey(), flag:true}),
-    mk({title:"Sola kaydırarak ertele ya da sil", due:todayKey()}),
-    mk({title:"Yaklaşan görevler burada, tarihine göre gruplu", due:addDays(todayKey(),3)}),
+    mk({title:L().seed1, due:todayKey(), flag:true}),
+    mk({title:L().seed2, due:todayKey()}),
+    mk({title:L().seed3, due:addDays(todayKey(),3)}),
   ];
 }
 
 /* ============================================================ durum */
 const S = {
-  tasks: [], lists: ["Gelen Kutusu"], theme:"light",
+  tasks: [], lists: [INBOX], theme:"light",
   tab: "today",           // today | soon | lists
   listView: null,         // Listeler alt-görünümde açık liste adı
   sheet: null,            // null | "add" | "detail" | "planday"
@@ -390,8 +465,9 @@ let toastTimer=null;
 (function init(){
   const saved = loadState();
   if(saved && Array.isArray(saved.tasks) && saved.tasks.length){
-    S.tasks = saved.tasks; S.lists = saved.lists && saved.lists.length ? saved.lists : ["Gelen Kutusu"];
+    S.tasks = saved.tasks; S.lists = saved.lists && saved.lists.length ? saved.lists : [INBOX];
     S.theme = saved.theme || "light";
+    if(saved.lang && LANGS[saved.lang]) LANG = saved.lang;
   } else {
     S.tasks = seedTasks();
     persist(); // ilk açılışta bile durum kalıcı olsun — hiç etkileşim olmasa bile
@@ -449,11 +525,11 @@ function undoLast(){
 
 function newDraft(base){
   return Object.assign({
-    title:"", due: null, time:null, list:"Gelen Kutusu", flag:false, repeat:null,
+    title:"", due: null, time:null, list:INBOX, flag:false, repeat:null,
   }, base||{});
 }
 function openAdd(){
-  const base = { list: S.listView || "Gelen Kutusu" };
+  const base = { list: S.listView || INBOX };
   if(S.tab==="today") base.due = todayKey();
   S.draft = newDraft(base);
   S.calOpenIn=null; S.sheet="add"; render();
@@ -466,7 +542,7 @@ function saveDraft(){
   if(!title) return;
   const last = S.tasks.length ? S.tasks.reduce((a,b)=> a.order>b.order?a:b).order : "a";
   const task = {
-    id:uid(), title, note:"", list:S.draft.list||"Gelen Kutusu", due:S.draft.due, time:S.draft.time,
+    id:uid(), title, note:"", list:S.draft.list||INBOX, due:S.draft.due, time:S.draft.time,
     flag:!!S.draft.flag, repeat:S.draft.repeat, subtasks:[], done:false, doneAt:null,
     createdAt:new Date().toISOString(), order:midString(last,""),
   };
@@ -490,7 +566,7 @@ function toggleDone(id){
   });
 }
 function patchTask(id, data){ commit(()=>{ const t=S.tasks.find(x=>x.id===id); if(t) Object.assign(t,data); }); }
-function deleteTask(id){ commit(()=>{ const t=S.tasks.find(x=>x.id===id); if(t) t.deletedAt=new Date().toISOString(); }, "Görev silindi"); }
+function deleteTask(id){ commit(()=>{ const t=S.tasks.find(x=>x.id===id); if(t) t.deletedAt=new Date().toISOString(); }, L().deleted); }
 function rescheduleTomorrow(id){ patchTask(id,{due:addDays(S.tasks.find(t=>t.id===id).due||todayKey(),1)}); }
 
 function openDetail(id){
@@ -512,16 +588,16 @@ function addList(name){
   commit(()=>{ S.lists.push(n); });
 }
 function deleteList(name){
-  if(name==="Gelen Kutusu") return;
+  if(name===INBOX) return;
   if(S.listView===name) S.listView=null;
   commit(()=>{
     S.lists = S.lists.filter(l=>l!==name);
-    S.tasks.forEach(t=>{ if(t.list===name) t.list="Gelen Kutusu"; });
-  }, `"${name}" silindi, görevleri Gelen Kutusu'na taşındı`);
+    S.tasks.forEach(t=>{ if(t.list===name) t.list=INBOX; });
+  }, L().listDeleted(name));
 }
 function renameList(oldName, newName){
   const n=newName.trim();
-  if(!n || n===oldName || S.lists.includes(n) || oldName==="Gelen Kutusu") return;
+  if(!n || n===oldName || S.lists.includes(n) || oldName===INBOX) return;
   if(S.listView===oldName) S.listView=n;
   commit(()=>{
     S.lists = S.lists.map(l=> l===oldName?n:l);
@@ -623,18 +699,18 @@ function taskRowHTML(t){
   const subDone = (t.subtasks||[]).filter(s=>s.done).length;
   const metaParts = [];
   if(t.due) metaParts.push(`<span class="${late?'late':''}">${humanDate(t.due)}${t.time?` · ${t.time}`:''}</span>`);
-  if(t.repeat) metaParts.push(`<span>↻ ${REPEAT_LABEL[t.repeat]}</span>`);
-  if(t.list && t.list!=="Gelen Kutusu") metaParts.push(`<span class="lst">${esc(t.list)}</span>`);
+  if(t.repeat) metaParts.push(`<span>↻ ${L()[REPEAT_KEYS[t.repeat]]}</span>`);
+  if(t.list && t.list!==INBOX) metaParts.push(`<span class="lst">${esc(t.list)}</span>`);
   if((t.subtasks||[]).length) metaParts.push(`<span class="mono">${subDone}/${t.subtasks.length}</span>`);
 
   return `
   <div class="rowwrap">
     <div class="rowactions">
-      <button class="ra-btn amber" data-act="tomorrow" data-id="${t.id}">${svg(I.clock,18,2)}Yarına ertele</button>
-      <button class="ra-btn red" data-act="delete" data-id="${t.id}">${svg(I.trash,18,2)}Sil</button>
+      <button class="ra-btn amber" data-act="tomorrow" data-id="${t.id}">${svg(I.clock,18,2)}${L().postpone}</button>
+      <button class="ra-btn red" data-act="delete" data-id="${t.id}">${svg(I.trash,18,2)}${L().del}</button>
     </div>
     <div class="row ${t.done?'done':''} ${t.flag&&!t.done?'flagged':''}" data-id="${t.id}">
-      <button class="chk ${t.done?'done':''}" data-act="toggle" data-id="${t.id}" aria-label="Tamamla">${svg([`M4 12l5 5L20 6`].join(""),14,3)}</button>
+      <button class="chk ${t.done?'done':''}" data-act="toggle" data-id="${t.id}" aria-label="${L().complete}">${svg([`M4 12l5 5L20 6`].join(""),14,3)}</button>
       <div class="rbody" data-act="open" data-id="${t.id}">
         <div class="rtitle">${esc(t.title)}</div>
         ${metaParts.length?`<div class="rmeta">${metaParts.join("")}</div>`:""}
@@ -656,30 +732,31 @@ function screenToday(){
   const agenda = sortAgenda(todayAgenda());
   const total = agenda.length, done = agenda.filter(t=>t.done).length;
   const overdue = overdueTasks();
-  const dateStr = new Date().toLocaleDateString("tr-TR",{weekday:"long", day:"numeric", month:"long"});
+  const dateStr = new Date().toLocaleDateString(L().locale,{weekday:"long", day:"numeric", month:"long"});
   const r = 15.5, C = 2*Math.PI*r, off = total? C*(1-done/total) : C;
 
   let body = "";
   if(overdue.length>0){
     body += `<button class="planbtn" data-act="planday">
       ${svg(I.cal,20,2)}
-      <span>${overdue.length} görev gecikti<span class="sub">Günü Planla'yı aç, tek tek karar ver</span></span>
+      <span>${L().overdue(overdue.length)}<span class="sub">${L().planHint}</span></span>
       <span class="chev">${svg(I.chev,16,2)}</span>
     </button>`;
   }
   if(agenda.length===0){
-    body += emptyStateHTML("Bugün için iş yok", "Aşağıdaki + ile yeni bir görev ekle, ya da Yaklaşan'dan bir şey buraya çek.");
+    body += emptyStateHTML(L().emptyTodayT, L().emptyTodayS);
   } else {
     body += agenda.map(taskRowHTML).join("");
   }
 
   return `
   <div class="topbar">
-    <div><h1>Bugün</h1><div class="date">${cap(dateStr)}</div></div>
+    <div><h1>${L().today}</h1><div class="date">${cap(dateStr)}</div></div>
     ${total>0?`<div class="ring"><svg width="38" height="38" viewBox="0 0 38 38">
       <circle class="bg" cx="19" cy="19" r="${r}"/>
       <circle class="fg" cx="19" cy="19" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${off}"/>
-    </svg><text x="19" y="19" text-anchor="middle" dominant-baseline="central">${done}/${total}</text></div>`:""}
+      <text x="19" y="19" text-anchor="middle" dominant-baseline="central">${done}/${total}</text>
+    </svg></div>`:""}
   </div>
   <div class="content">${body}</div>`;
 }
@@ -689,7 +766,7 @@ function screenSoon(){
   const list = upcomingTasks();
   let body;
   if(list.length===0){
-    body = emptyStateHTML("İleri tarihli iş yok", "Bir göreve tarih verirsen, tarihi gelene kadar burada sessizce bekler.");
+    body = emptyStateHTML(L().emptySoonT, L().emptySoonS);
   } else {
     const groups = [];
     let curKey=null, curArr=null;
@@ -704,7 +781,7 @@ function screenSoon(){
       </div>`).join("");
   }
   return `
-  <div class="topbar"><div><h1>Yaklaşan</h1><div class="date">Tarihi gelmemiş işler</div></div></div>
+  <div class="topbar"><div><h1>${L().upcoming}</h1><div class="date">${L().upcomingSub}</div></div></div>
   <div class="content">${body}</div>`;
 }
 
@@ -713,41 +790,49 @@ function screenLists(){
     const name = S.listView;
     const items = sortAgenda(liveTasks().filter(t=>t.list===name));
     const body = items.length ? items.map(taskRowHTML).join("")
-      : emptyStateHTML("Liste boş", `"${esc(name)}" içine FAB ile görev ekleyebilirsin.`);
+      : emptyStateHTML(L().emptyListT, L().emptyListS(esc(listLabel(name))));
     return `
     <div class="topbar">
       <div class="backbar" style="padding:0;flex:1;">
-        <button class="backbtn" data-act="listback">${svg(I.back,16,2.2)}Listeler</button>
+        <button class="backbtn" data-act="listback">${svg(I.back,16,2.2)}${L().lists}</button>
       </div>
     </div>
-    <div style="padding:0 20px 6px;"><h1 style="font-size:22px;">${esc(name)}</h1></div>
+    <div style="padding:0 20px 6px;"><h1 style="font-size:22px;">${esc(listLabel(name))}</h1></div>
     <div class="content">${body}</div>`;
   }
 
   const counts = listCounts();
   const rows = S.lists.map(l=>`
     <div class="lrow" data-act="openlist" data-list="${esc(l)}">
-      <span class="ldot" style="${l==='Gelen Kutusu'?'':''}"></span>
-      <span class="lname">${esc(l)}</span>
+      <span class="ldot"></span>
+      <span class="lname">${esc(listLabel(l))}</span>
       <span class="lct mono">${counts.get(l)||0}</span>
-      ${l!=="Gelen Kutusu" ? `
-        <button class="ledit" data-act="renamelist" data-list="${esc(l)}" title="Adını değiştir" aria-label="Listeyi yeniden adlandır">${svg(I.edit,15,1.8)}</button>
-        <button class="ldel" data-act="dellist" data-list="${esc(l)}" title="Sil" aria-label="Listeyi sil">${svg(I.trash,15,1.8)}</button>
+      ${l!==INBOX ? `
+        <button class="ledit" data-act="renamelist" data-list="${esc(l)}" title="${L().rename}" aria-label="${L().renameAria}">${svg(I.edit,15,1.8)}</button>
+        <button class="ldel" data-act="dellist" data-list="${esc(l)}" title="${L().deleteList}" aria-label="${L().deleteListAria}">${svg(I.trash,15,1.8)}</button>
       ` : ""}
     </div>`).join("");
 
   return `
-  <div class="topbar"><div><h1>Listeler</h1><div class="date">Görevlerini grupla</div></div></div>
+  <div class="topbar"><div><h1>${L().lists}</h1><div class="date">${L().listsSub}</div></div></div>
   <div class="content">
     ${rows}
     <div class="newlist">
-      <input id="newListInput" placeholder="Yeni liste adı" />
-      <button data-act="addlist">${svg(I.plus,15,2.4)} Ekle</button>
+      <input id="newListInput" placeholder="${L().newListPh}" />
+      <button data-act="addlist">${svg(I.plus,15,2.4)} ${L().add}</button>
     </div>
     <div class="themerow">
       <span>${svg(S.theme==='dark'?I.moon:I.sun,17,1.8)}</span>
-      <span style="font-size:14px;font-weight:600;">Koyu görünüm</span>
+      <span style="font-size:14px;font-weight:600;">${L().dark}</span>
       <button class="switch ${S.theme==='dark'?'on':''}" data-act="toggletheme"><i></i></button>
+    </div>
+    <div class="themerow">
+      <span>${svg(I.lists,17,1.8)}</span>
+      <span style="font-size:14px;font-weight:600;">${L().language}</span>
+      <span style="margin-left:auto;display:flex;gap:6px;">
+        <button class="chip ${LANG==='tr'?'on':''}" data-act="setlang" data-val="tr">TR</button>
+        <button class="chip ${LANG==='en'?'on':''}" data-act="setlang" data-val="en">EN</button>
+      </span>
     </div>
   </div>`;
 }
@@ -757,14 +842,14 @@ function dateChipsHTML(draft, target){
   const wknd = weekendKey(), nextwk = addDays(todayKey(),7);
   const chip = (label, val, extra="")=>`<button class="chip ${draft.due===val?'on':''}" data-act="setdate" data-target="${target}" data-val="${val||''}">${label}${extra}</button>`;
   return `
-  <div class="seclabel">Ne zaman</div>
+  <div class="seclabel">${L().when}</div>
   <div class="chiprow">
-    ${chip("Bugün", todayKey())}
-    ${chip("Yarın", addDays(todayKey(),1))}
-    ${chip("Hafta sonu", wknd)}
-    ${chip("Gelecek hafta", nextwk)}
-    <button class="chip ${S.calOpenIn===target?'on':''}" data-act="togglecal" data-target="${target}">${svg(I.cal,14,2)} ${draft.due && ![todayKey(),addDays(todayKey(),1),wknd,nextwk].includes(draft.due) ? humanDate(draft.due) : "Tarih seç"}</button>
-    ${draft.due?`<button class="chip" data-act="setdate" data-target="${target}" data-val="">${svg(I.x,13,2.4)} Tarihi kaldır</button>`:""}
+    ${chip(L().today, todayKey())}
+    ${chip(L().tomorrow, addDays(todayKey(),1))}
+    ${chip(L().weekend, wknd)}
+    ${chip(L().nextWeek, nextwk)}
+    <button class="chip ${S.calOpenIn===target?'on':''}" data-act="togglecal" data-target="${target}">${svg(I.cal,14,2)} ${draft.due && ![todayKey(),addDays(todayKey(),1),wknd,nextwk].includes(draft.due) ? humanDate(draft.due) : L().pickDate}</button>
+    ${draft.due?`<button class="chip" data-act="setdate" data-target="${target}" data-val="">${svg(I.x,13,2.4)} ${L().clearDate}</button>`:""}
   </div>`;
 }
 function calendarHTML(draft, target){
@@ -785,37 +870,37 @@ function calendarHTML(draft, target){
   return `
   <div class="cal">
     <div class="calnav">
-      <button class="calarrow" data-act="calnav" data-dir="-1" aria-label="Önceki ay">${svg(I.back,15,2.4)}</button>
-      <b>${TR_MON[m]} ${y}</b>
-      <button class="calarrow" data-act="calnav" data-dir="1" aria-label="Sonraki ay">${svg(I.chev,15,2.4)}</button>
+      <button class="calarrow" data-act="calnav" data-dir="-1" aria-label="${L().prevMonth}">${svg(I.back,15,2.4)}</button>
+      <b>${L().mon[m]} ${y}</b>
+      <button class="calarrow" data-act="calnav" data-dir="1" aria-label="${L().nextMonth}">${svg(I.chev,15,2.4)}</button>
     </div>
     <div class="calgrid">
-      ${TR_DAY_SHORT.slice(1).concat(TR_DAY_SHORT[0]).map(d=>`<div class="wd">${d}</div>`).join("")}
+      ${L().dayShort.slice(1).concat(L().dayShort[0]).map(d=>`<div class="wd">${d}</div>`).join("")}
       ${cells}
     </div>
   </div>`;
 }
 function repeatChipsHTML(draft, target){
-  const opts = [["Yok",null],["Her gün","daily"],["Hafta içi","weekdays"],["Her hafta","weekly"],["Her ay","monthly"]];
+  const opts = [[L().repNone,null],[L().repDaily,"daily"],[L().repWeekdays,"weekdays"],[L().repWeekly,"weekly"],[L().repMonthly,"monthly"]];
   return `
-  <div class="seclabel">Tekrar</div>
+  <div class="seclabel">${L().repeat}</div>
   <div class="chiprow">
     ${opts.map(([label,val])=>`<button class="chip ${draft.repeat===val?'on':''}" data-act="setrepeat" data-target="${target}" data-val="${val||''}">${svg(I.repeat,13,2)} ${label}</button>`).join("")}
   </div>`;
 }
 function listChipsHTML(draft, target){
   return `
-  <div class="seclabel">Liste</div>
+  <div class="seclabel">${L().list}</div>
   <div class="chiprow">
-    ${S.lists.map(l=>`<button class="chip ${draft.list===l?'on':''}" data-act="setlist" data-target="${target}" data-val="${esc(l)}">${esc(l)}</button>`).join("")}
+    ${S.lists.map(l=>`<button class="chip ${draft.list===l?'on':''}" data-act="setlist" data-target="${target}" data-val="${esc(l)}">${esc(listLabel(l))}</button>`).join("")}
   </div>`;
 }
 function timeFlagHTML(draft, target){
   return `
-  <div class="seclabel">Saat &amp; öncelik</div>
+  <div class="seclabel">${L().timePrio}</div>
   <div class="chiprow">
     <input type="time" class="timein" value="${draft.time||''}" data-act="settime" data-target="${target}" />
-    <button class="chip ${draft.flag?'flagon':''}" data-act="toggleflag" data-target="${target}">${svg(I.flag,14,2)} Öncelikli</button>
+    <button class="chip ${draft.flag?'flagon':''}" data-act="toggleflag" data-target="${target}">${svg(I.flag,14,2)} ${L().priority}</button>
   </div>`;
 }
 
@@ -825,15 +910,15 @@ function sheetAdd(){
   <div class="scrim" data-act="closesheet"></div>
   <div class="sheet">
     <div class="handle"></div>
-    <div class="sheethead"><b>Yeni görev</b><button class="xbtn" style="margin-left:auto" data-act="closesheet" aria-label="Kapat">${svg(I.x,17,2)}</button></div>
+    <div class="sheethead"><b>${L().newTask}</b><button class="xbtn" style="margin-left:auto" data-act="closesheet" aria-label="${L().close}">${svg(I.x,17,2)}</button></div>
     <div class="sheetbody">
-      <input id="titleInput" class="titlein" placeholder="Ne yapman gerekiyor?" value="${esc(d.title)}" data-act="draftTitle" />
+      <input id="titleInput" class="titlein" placeholder="${L().titlePh}" value="${esc(d.title)}" data-act="draftTitle" />
       ${dateChipsHTML(d,"add")}
       ${calendarHTML(d,"add")}
       ${timeFlagHTML(d,"add")}
       ${listChipsHTML(d,"add")}
       ${repeatChipsHTML(d,"add")}
-      <button class="savebtn" data-act="save" ${d.title.trim()?"":"disabled"}>Kaydet</button>
+      <button class="savebtn" data-act="save" ${d.title.trim()?"":"disabled"}>${L().save}</button>
     </div>
   </div>`;
 }
@@ -846,7 +931,7 @@ function sheetDetail(){
   <div class="scrim" data-act="closedetail"></div>
   <div class="sheet">
     <div class="handle"></div>
-    <div class="sheethead"><b>Görev</b><button class="xbtn" style="margin-left:auto" data-act="closedetail" aria-label="Kapat">${svg(I.x,17,2)}</button></div>
+    <div class="sheethead"><b>${L().task}</b><button class="xbtn" style="margin-left:auto" data-act="closedetail" aria-label="${L().close}">${svg(I.x,17,2)}</button></div>
     <div class="sheetbody">
       <input id="titleInput" class="titlein" value="${esc(S.editBuf.title)}" data-act="editTitle" />
       ${dateChipsHTML(d,"edit")}
@@ -855,19 +940,19 @@ function sheetDetail(){
       ${listChipsHTML(d,"edit")}
       ${repeatChipsHTML(d,"edit")}
 
-      <div class="seclabel">Not</div>
-      <textarea class="notearea" id="noteInput" placeholder="Bağlam, bağlantı, hatırlatma…" data-act="editNote">${esc(S.editBuf.note)}</textarea>
+      <div class="seclabel">${L().note}</div>
+      <textarea class="notearea" id="noteInput" placeholder="${L().notePh}" data-act="editNote">${esc(S.editBuf.note)}</textarea>
 
-      <div class="seclabel">Alt görevler ${sub.length?`<span class="mono">(${subDone}/${sub.length})</span>`:""}</div>
+      <div class="seclabel">${L().subtasks} ${sub.length?`<span class="mono">(${subDone}/${sub.length})</span>`:""}</div>
       ${sub.map(s=>`
         <div class="subrow">
           <input type="checkbox" ${s.done?"checked":""} data-act="togglesub" data-sub="${s.id}" />
           <span data-done="${s.done?1:0}" style="flex:1">${esc(s.title)}</span>
-          <button class="xbtn" data-act="delsub" data-sub="${s.id}" aria-label="Alt görevi sil">${svg(I.x,13,2.2)}</button>
+          <button class="xbtn" data-act="delsub" data-sub="${s.id}" aria-label="${L().delSub}">${svg(I.x,13,2.2)}</button>
         </div>`).join("")}
-      <input class="subadd" id="subInput" placeholder="Alt görev ekle, Enter'a bas" />
+      <input class="subadd" id="subInput" placeholder="${L().subPh}" />
 
-      <button class="delbtn" data-act="deletetask">${svg(I.trash,15,2)} Görevi sil</button>
+      <button class="delbtn" data-act="deletetask">${svg(I.trash,15,2)} ${L().deleteTask}</button>
     </div>
   </div>`;
 }
@@ -876,12 +961,12 @@ function sheetPlanDay(){
   const total = S.planIds.length;
   if(S.planIdx >= total){
     return `<div class="plan">
-      <div class="planhead"><button class="xbtn" data-act="closeplan" aria-label="Kapat">${svg(I.x,18,2)}</button></div>
+      <div class="planhead"><button class="xbtn" data-act="closeplan" aria-label="${L().close}">${svg(I.x,18,2)}</button></div>
       <div class="plandone">
         <div class="emoji">🎉</div>
-        <h2>Günün hazır</h2>
-        <p>${total} görevi gözden geçirdin. Bugün ekranı artık güncel.</p>
-        <button class="savebtn" style="margin-top:18px;max-width:220px" data-act="closeplan">Bugüne dön</button>
+        <h2>${L().planReady}</h2>
+        <p>${L().planReviewed(total)}</p>
+        <button class="savebtn" style="margin-top:18px;max-width:220px" data-act="closeplan">${L().planBack}</button>
       </div>
     </div>`;
   }
@@ -889,16 +974,16 @@ function sheetPlanDay(){
   if(!t) return `<div class="plan"></div>`;
   return `<div class="plan">
     <div class="planhead">
-      <button class="xbtn" data-act="closeplan" aria-label="Kapat">${svg(I.x,18,2)}</button>
+      <button class="xbtn" data-act="closeplan" aria-label="${L().close}">${svg(I.x,18,2)}</button>
       <span class="plandots mono">${S.planIdx+1}/${total}</span>
     </div>
     <div class="plancard">
       <div class="lbl">${humanDate(t.due)}</div>
       <h2>${esc(t.title)}</h2>
       <div class="plangrid">
-        <button class="planopt p1" data-act="planact" data-a="today">Bugün</button>
-        <button class="planopt p2" data-act="planact" data-a="tomorrow">Yarına ertele</button>
-        <button class="planopt p3" data-act="planact" data-a="delete">Sil</button>
+        <button class="planopt p1" data-act="planact" data-a="today">${L().today}</button>
+        <button class="planopt p2" data-act="planact" data-a="tomorrow">${L().postpone}</button>
+        <button class="planopt p3" data-act="planact" data-a="delete">${L().del}</button>
       </div>
     </div>
   </div>`;
@@ -906,7 +991,7 @@ function sheetPlanDay(){
 
 /* ============================================================ ana çerçeve */
 function tabbarHTML(){
-  const tabs = [["today","Bugün",I.today],["soon","Yaklaşan",I.soon],["lists","Listeler",I.lists]];
+  const tabs = [["today",L().today,I.today],["soon",L().upcoming,I.soon],["lists",L().lists,I.lists]];
   return `
   <div class="tabbar">
     ${tabs.map(([id,label,icon])=>`
@@ -921,6 +1006,10 @@ function tabbarHTML(){
 function render(){
   const root = document.getElementById("screens");
   document.getElementById("phone").setAttribute("data-theme", S.theme);
+  document.documentElement.lang = LANG;
+  document.title = L().htmlTitle;
+  const mt = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(mt) mt.content = L().htmlTitle;
+  const md = document.querySelector('meta[name="description"]'); if(md) md.content = L().metaDesc;
 
   let screen = S.tab==="today" ? screenToday() : S.tab==="soon" ? screenSoon() : screenLists();
 
@@ -931,7 +1020,7 @@ function render(){
 
   let toast = "";
   if(S.toast){
-    toast = `<div class="toast"><span>${esc(S.toast)}</span><button data-act="undo">Geri al</button></div>`;
+    toast = `<div class="toast"><span>${esc(S.toast)}</span><button data-act="undo">${L().undo}</button></div>`;
   }
 
   root.innerHTML = `
@@ -1000,7 +1089,8 @@ document.addEventListener("click", (e)=>{
   else if(act==="listback"){ S.listView=null; render(); }
   else if(act==="addlist"){ const inp=document.getElementById("newListInput"); addList(inp.value); }
   else if(act==="dellist"){ deleteList(b.dataset.list); }
-  else if(act==="renamelist"){ const nn=prompt("Yeni ad:", b.dataset.list); if(nn) renameList(b.dataset.list, nn); }
+  else if(act==="renamelist"){ const nn=prompt(L().newName, b.dataset.list); if(nn) renameList(b.dataset.list, nn); }
+  else if(act==="setlang"){ LANG = b.dataset.val; persist(); render(); }
   else if(act==="toggletheme"){ S.theme = S.theme==="dark"?"light":"dark"; persist(); render(); }
   else if(act==="togglesub"){ const t=S.tasks.find(x=>x.id===S.editId); const s=t.subtasks.find(x=>x.id===b.dataset.sub); s.done=!s.done; persist(); render(); }
   else if(act==="delsub"){ const t=S.tasks.find(x=>x.id===S.editId); t.subtasks=t.subtasks.filter(x=>x.id!==b.dataset.sub); persist(); render(); }
