@@ -4,7 +4,7 @@ A touch-first to-do app in a single HTML file. You type only the task title; dat
 
 **[Open the live app →](https://denizsev.github.io/toDoAppMastering/)** (English and Turkish; it follows your browser language, and you can switch under the Lists tab)
 
-![Tasks demo](docs/demo.gif)
+![Tasks demo](docs/demo-en.gif)
 
 ## Why
 
