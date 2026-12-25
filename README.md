@@ -1,5 +1,7 @@
 # Tasks (Görevler)
 
+[![CI](https://github.com/denizsev/toDoAppMastering/actions/workflows/ci.yml/badge.svg)](https://github.com/denizsev/toDoAppMastering/actions/workflows/ci.yml)
+
 A touch-first to-do app in a single HTML file. You type only the task title; date, time, list and priority are chosen by tapping chips. No sign-up, no build step, no server.
 
 **[Open the live app →](https://denizsev.github.io/toDoAppMastering/)** (English and Turkish; it follows your browser language, and you can switch under the Lists tab)
